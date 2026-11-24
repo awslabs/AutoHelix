@@ -15,7 +15,9 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 SCAFFOLDED = {"algotune", "kernelbench"}
 # Laid out by its own setup.py from template/, which holds the experiment.
 TEMPLATED = {"autoresearch"}
-BUNDLED = sorted(d.name for d in EXAMPLES.iterdir() if d.is_dir() and d.name not in SCAFFOLDED | TEMPLATED
+# Its setup.py writes the config, one per problem (examples/lean/setup.py's CONFIG).
+GENERATED = {"lean"}
+BUNDLED = sorted(d.name for d in EXAMPLES.iterdir() if d.is_dir() and d.name not in SCAFFOLDED | TEMPLATED | GENERATED
                  and not d.name.startswith((".", "__")))
 
 
@@ -90,3 +92,33 @@ def test_algotune_setup_writes_its_config_as_the_only_experiment(tmp_path):
     committed = subprocess.run(["git", "ls-files"], cwd=project, capture_output=True, text=True,
                                check=True).stdout.split()
     assert {"autohelix/algotune/config.yaml", "solver.py", "toy.py"} <= set(committed)
+
+
+def test_lean_setup_writes_a_valid_config_as_the_only_experiment(tmp_path, monkeypatch):
+    """examples/lean/setup.py lays out a problem (here the bundled dimension formula) as a
+    project: the agent's files, the experiment folder with the trusted copies and check.py,
+    and a config that validates, committed as the project's one commit. Lean itself isn't
+    needed for that: `lake` is faked and the Mathlib folder is empty."""
+    spec = importlib.util.spec_from_file_location("lean_setup", EXAMPLES / "lean" / "setup.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(module.shutil, "which", lambda name: f"/usr/bin/{name}")
+    for key, value in {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                       "GIT_COMMITTER_EMAIL": "t@t", "GIT_CONFIG_GLOBAL": "/dev/null"}.items():
+        monkeypatch.setenv(key, value)
+    packages = tmp_path / "packages"
+    (packages / "mathlib").mkdir(parents=True)
+    project = tmp_path / "dim"
+    monkeypatch.setattr("sys.argv", ["setup.py", "dimension-formula", "--dir", str(project),
+                                     "--packages", str(packages)])
+    assert module.main() == 0
+    assert project_configs(project) == [experiment_config("dimension-formula")]
+    config = load_config(project)
+    assert config.validate() == []
+    committed = subprocess.run(["git", "ls-files"], cwd=project, capture_output=True, text=True,
+                               check=True).stdout.split()
+    experiment = "autohelix/dimension-formula/"
+    assert {experiment + name for name in ["config.yaml", "check.py", "Challenge.lean", "Solution.lean",
+                                           "config.json"]} <= set(committed)
+    assert {"Submission.lean", "Challenge.lean", ".lake/packages"} <= set(committed)
+    assert (project / ".lake" / "packages").resolve() == packages.resolve()
