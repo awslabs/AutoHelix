@@ -60,7 +60,7 @@ def submission_files(candidate: Path) -> list[Path]:
                 if not name.endswith(".lean"):
                     continue
                 if path.is_symlink() or not path.is_file():
-                    print(f"note: skipped {path.relative_to(candidate)} (not a regular file)")
+                    print(safe(f"note: skipped {path.relative_to(candidate)} (not a regular file)"))
                     continue
                 files.append(path)
     return sorted(files)
@@ -80,16 +80,17 @@ def packages_dir(candidate: Path) -> Path:
 
 
 def prepare(candidate: Path, gate: bool) -> Path:
+    files, packages = submission_files(candidate), packages_dir(candidate)  # before anything is written
     scratch = os.environ.get("AUTOHELIX_SCRATCH") or None
     work = Path(tempfile.mkdtemp(prefix="lean-check-", dir=scratch)).resolve()
     for name in TRUSTED:
         shutil.copyfile(HERE / name, work / name)
-    for path in submission_files(candidate):
+    for path in files:
         dest = work / path.relative_to(candidate)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
     (work / ".lake").mkdir()
-    (work / ".lake" / "packages").symlink_to(packages_dir(candidate))
+    (work / ".lake" / "packages").symlink_to(packages)
     settings = config()
     if gate:
         settings["permitted_axioms"] = settings["permitted_axioms"] + ["sorryAx"]
@@ -101,6 +102,8 @@ def comparator(work: Path) -> tuple[int, str]:
     lake = shutil.which("lake")
     if lake is None:
         raise CheckError("lake is not on PATH")
+    if shutil.which("bwrap") is None:
+        raise CheckError("bwrap is not on PATH (lake comparator's sandbox needs bubblewrap)")
     proc = subprocess.Popen([lake, "comparator"], cwd=work, stdin=subprocess.DEVNULL,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             errors="replace", start_new_session=True)

@@ -18,7 +18,7 @@ guidance.
 | [**sorting**](sorting/) | Sorting speed | Sorting implementation |
 | [**AlgoTune**](algotune/) | Solver speed | Solver implementation |
 | [**KernelBench**](kernelbench/setup.py) | GPU kernel speed | PyTorch implementation |
-| [**lean**](lean/) | A Lean proof, pass or fail (checked by `lake comparator`) | Proof files (`Submission.lean`, `Submission/`) |
+| [**lean**](lean/) | A Lean proof of a [lean-eval](https://github.com/leanprover/lean-eval) problem, pass or fail (checked by `lake comparator`) | Proof files (`Submission.lean`, `Submission/`) |
 | [**ml-recipe**](ml-recipe/) | Training recipe | Preprocessing, model choice, and hyperparameters |
 | [**posttrain**](posttrain/) | Trained model | Training code and generated model weights |
 | [**autoresearch**](autoresearch/) | Validation bits per byte of a small GPT | Training script |
@@ -71,7 +71,8 @@ python examples/kernelbench/setup.py --list
 python examples/kernelbench/setup.py L1_1_Square_matrix_multiplication \
   --dir /tmp/autohelix-kernelbench
 
-python examples/lean/setup.py dimension-formula --dir /tmp/autohelix-lean
+python examples/lean/setup.py PATH_TO_LEAN_EVAL annals_unit_conjecture \
+  --dir /tmp/autohelix-lean
 ```
 
 ## KernelBench Tasks (GPU kernel optimization)

@@ -4,9 +4,10 @@
     python examples/lean/tests/check_cases.py --packages /path/to/.lake/packages [CASE ...]
 
 Each case in cases/ is a handful of files (a `Submission.lean`, sometimes `Submission/` or
-an edited `Solution.lean`) laid over a fresh project of its problem (cases.json: the
-bundled dimension-formula, or tests/fixture's two_add_two, a statement with a one-line
-proof). The project is set up once per problem with setup.py; each case runs
+an edited `Solution.lean`) laid over a fresh project of its problem (cases.json), set up
+with setup.py from tests/fixture, a lean-eval-shaped checkout of two problems: the
+dimension formula for polynomial rings and two_add_two, a statement with a one-line proof.
+The project is set up once per problem; each case runs
 `check.py gate` and `check.py observe` in its own copy of it, and passes when the gate's
 exit code and observe's one `##autohelix[proved=...]` value are the expected ones.
 
@@ -31,8 +32,7 @@ FIXTURE = HERE / "fixture"
 
 def set_up(problem: str, packages: Path, scratch: Path) -> Path:
     project = scratch / f"project-{problem}"
-    source = ["--lean-eval", str(FIXTURE), "two_add_two"] if problem == "fixture" else [problem]
-    subprocess.run([sys.executable, str(SETUP), *source, "--dir", str(project), "--packages", str(packages)],
+    subprocess.run([sys.executable, str(SETUP), str(FIXTURE), problem, "--dir", str(project), "--packages", str(packages)],
                    check=True, stdout=subprocess.DEVNULL)
     return project
 
@@ -44,7 +44,8 @@ def run_case(name: str, expected: dict, project: Path, scratch: Path) -> tuple[b
     check = next(copy.glob("autohelix/*/check.py"))
     gate = subprocess.run([sys.executable, str(check), "gate"], cwd=copy, capture_output=True, text=True)
     observe = subprocess.run([sys.executable, str(check), "observe"], cwd=copy, capture_output=True, text=True)
-    proved = re.findall(r"^##autohelix\[proved=([0-9.]+)\]$", observe.stdout, re.M)
+    # Anywhere in a line, as AutoHelix reads metrics: an unescaped line from the build counts too.
+    proved = re.findall(r"##autohelix\[proved=([0-9.]+)\]", observe.stdout)
     ok = gate.returncode == expected["gate"] and len(proved) == 1 and float(proved[0]) == expected["proved"]
     summary = next((line for line in observe.stdout.splitlines() if line.startswith("summary:")), "no summary")
     return ok, f"gate exit {gate.returncode}, proved {proved} ({summary})"

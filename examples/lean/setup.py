@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""Set up a Lean proof problem as a standalone AutoHelix project.
+"""Set up a lean-eval problem as a standalone AutoHelix project.
 
-    python examples/lean/setup.py dimension-formula --dir /tmp/lean-dim
-    python examples/lean/setup.py --lean-eval ~/lean-eval abel_ruffini --dir /tmp/lean-ar
-    cd /tmp/lean-dim && autohelix run -n 3
+    python examples/lean/setup.py ~/lean-eval annals_unit_conjecture --dir /tmp/lean-unit
+    cd /tmp/lean-unit && autohelix run --cost 50
 
-The first form uses a problem bundled in `problems/`; the second a problem of a
-[lean-eval](https://github.com/leanprover/lean-eval) checkout (its `generated/<id>/`
-workspace; Mathlib-only problems whose holes are theorems). Both use lean-eval's layout:
-the agent writes `Submission.lean` and `Submission/`; `Challenge.lean`, `ChallengeDeps.lean`
-and `Solution.lean` are fixed, and their trusted copies live in the experiment folder
-`autohelix/<name>/` with `check.py`, which runs `lake comparator` on them.
+The problem is read from a [lean-eval](https://github.com/leanprover/lean-eval) checkout
+on Lean v4.36.0 (its `generated/<id>/` workspace; Mathlib-only problems whose holes are
+theorems). The agent writes `Submission.lean` and `Submission/`; `Challenge.lean`,
+`ChallengeDeps.lean` and `Solution.lean` are fixed, and their trusted copies live in the
+experiment folder `autohelix/<id>/` (`-` for `_`) with `check.py`, which runs `lake comparator` on them.
 
 Needs Lean v4.36.0 (`lake` on PATH, e.g. from elan) and bubblewrap (`bwrap`, for
 `lake comparator`'s sandbox). `--packages` is a Mathlib v4.36.0 `.lake/packages` folder
@@ -30,7 +28,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATE = HERE / "template"
-PROBLEMS = HERE / "problems"
 TOOLCHAIN = (TEMPLATE / "lean-toolchain").read_text().strip()
 PROJECT_FILES = ["lakefile.toml", "lake-manifest.json", "lean-toolchain"]
 FIXED = ["ChallengeDeps.lean", "Challenge.lean", "Solution.lean"]
@@ -125,27 +122,27 @@ def slug(text: str) -> str:
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]", "-", text.lower())).strip("-")[:32].strip("-")
 
 
-def problem_source(args: argparse.Namespace) -> tuple[Path, str, str]:
-    """The problem's folder, its experiment name, and how the goal names it."""
-    if args.lean_eval:
-        source = args.lean_eval / "generated" / args.problem
-        if not source.is_dir():
-            sys.exit(f"no lean-eval problem {args.problem!r} in {args.lean_eval / 'generated'}")
-        holes = json.loads((source / "holes.json").read_text())["holes"]
-        if any(hole["kind"] != "theorem" for hole in holes):
-            sys.exit(f"{args.problem} has definition holes, which need a human check of the definitions")
-        for name in ["Challenge.lean", "ChallengeDeps.lean"]:
-            if not (source / name).exists():  # older workspaces have no ChallengeDeps
-                continue
-            imports = re.findall(r"^(?:public )?import (\S+)", (source / name).read_text(), re.M)
-            other = [i for i in imports if i.split(".")[0] not in ("Mathlib", "ChallengeDeps")]
-            if other:
-                sys.exit(f"{args.problem} imports {', '.join(other)}: only Mathlib problems are supported")
-        return source, slug(args.problem), f"lean-eval problem `{args.problem}`:"
-    source = PROBLEMS / args.problem
+def problem_source(args: argparse.Namespace) -> Path:
+    """The problem's lean-eval workspace, checked: theorem holes, Mathlib imports, our toolchain."""
+    toolchain = args.lean_eval / "lean-toolchain"
+    found = toolchain.read_text().strip() if toolchain.exists() else "none"
+    if found != TOOLCHAIN:
+        sys.exit(f"{args.lean_eval} is on {found}, this example on {TOOLCHAIN}: check out a lean-eval commit "
+                 "on v4.36.0 (7c03706 was used for the README's results)")
+    source = args.lean_eval / "generated" / args.problem
     if not source.is_dir():
-        sys.exit(f"no bundled problem {args.problem!r}: {', '.join(p.name for p in sorted(PROBLEMS.iterdir()))}")
-    return source, args.problem, "The problem:"
+        sys.exit(f"no lean-eval problem {args.problem!r} in {args.lean_eval / 'generated'}")
+    holes = json.loads((source / "holes.json").read_text())["holes"]
+    if any(hole["kind"] != "theorem" for hole in holes):
+        sys.exit(f"{args.problem} has definition holes, which need a human check of the definitions")
+    for name in ["Challenge.lean", "ChallengeDeps.lean"]:
+        if not (source / name).exists():  # older workspaces have no ChallengeDeps
+            continue
+        imports = re.findall(r"^(?:public )?import (\S+)", (source / name).read_text(), re.M)
+        other = [i for i in imports if i.split(".")[0] not in ("Mathlib", "ChallengeDeps")]
+        if other:
+            sys.exit(f"{args.problem} imports {', '.join(other)}: only Mathlib problems are supported")
+    return source
 
 
 def title(source: Path) -> str:
@@ -157,8 +154,8 @@ def title(source: Path) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("problem", help="a bundled problem (problems/) or, with --lean-eval, a lean-eval id")
-    parser.add_argument("--lean-eval", type=Path, help="a lean-eval checkout")
+    parser.add_argument("lean_eval", type=Path, metavar="LEAN_EVAL", help="a lean-eval checkout on Lean v4.36.0")
+    parser.add_argument("problem", help="a lean-eval problem id (a folder of LEAN_EVAL/generated/)")
     parser.add_argument("--dir", type=Path, required=True, help="the new project")
     parser.add_argument("--packages", type=Path, help="an existing Mathlib .lake/packages folder")
     parser.add_argument("--timeout", default="2h", help="agent.timeout, a duration such as 2h or 90m (default 2h)")
@@ -166,7 +163,8 @@ def main() -> int:
                         help="where to prepare one when --packages is not given")
     args = parser.parse_args()
 
-    source, name, problem = problem_source(args)
+    source = problem_source(args)
+    name = slug(args.problem)
     if shutil.which("lake") is None:
         print(f"lake is not on PATH: install elan, or put {TOOLCHAIN}'s bin first", file=sys.stderr)
         return 1
@@ -200,7 +198,7 @@ def main() -> int:
         shutil.copyfile(project / name_ if name_ in FIXED else source / name_, experiment / name_)
     theorems = ", ".join(f"`{t}`" for t in json.loads((source / "config.json").read_text())["theorem_names"])
     (experiment / "config.yaml").write_text(
-        CONFIG.format(title_line=title(source), problem=problem, theorems=theorems,
+        CONFIG.format(title_line=title(source), problem=f"lean-eval problem `{args.problem}`:", theorems=theorems,
                       timeout=args.timeout, timeout_words=duration_words(args.timeout)))
     (project / ".lake").mkdir()
     (project / ".lake" / "packages").symlink_to(packages)
@@ -208,7 +206,7 @@ def main() -> int:
     run(["git", "init", "-q"], project)
     run(["git", "add", "-A"], project)
     run(["git", "commit", "-q", "-m", f"Lean problem: {args.problem}"], project)
-    print(f"Project ready in {project}:\n  cd {project}\n  autohelix run -n 3")
+    print(f"Project ready in {project}:\n  cd {project}\n  autohelix run --cost 50")
     return 0
 
 

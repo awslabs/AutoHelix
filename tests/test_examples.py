@@ -3,6 +3,7 @@ autohelix/<example>/config.yaml, which a bare `autohelix run` finds, in the exam
 in the project `examples/setup_example.py` makes of it."""
 
 import importlib.util
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -95,8 +96,8 @@ def test_algotune_setup_writes_its_config_as_the_only_experiment(tmp_path):
 
 
 def test_lean_setup_writes_a_valid_config_as_the_only_experiment(tmp_path, monkeypatch):
-    """examples/lean/setup.py lays out a problem (here the bundled dimension formula) as a
-    project: the agent's files, the experiment folder with the trusted copies and check.py,
+    """examples/lean/setup.py lays out a lean-eval problem (here the dimension formula of its
+    tests' lean-eval-shaped fixture) as a project: the agent's files, the experiment folder with the trusted copies and check.py,
     and a config that validates, committed as the project's one commit. Lean itself isn't
     needed for that: `lake` is faked and the Mathlib folder is empty."""
     spec = importlib.util.spec_from_file_location("lean_setup", EXAMPLES / "lean" / "setup.py")
@@ -109,7 +110,8 @@ def test_lean_setup_writes_a_valid_config_as_the_only_experiment(tmp_path, monke
     packages = tmp_path / "packages"
     (packages / "mathlib").mkdir(parents=True)
     project = tmp_path / "dim"
-    monkeypatch.setattr("sys.argv", ["setup.py", "dimension-formula", "--dir", str(project),
+    fixture = EXAMPLES / "lean" / "tests" / "fixture"
+    monkeypatch.setattr("sys.argv", ["setup.py", str(fixture), "dimension_formula", "--dir", str(project),
                                      "--packages", str(packages)])
     assert module.main() == 0
     assert project_configs(project) == [experiment_config("dimension-formula")]
@@ -122,3 +124,20 @@ def test_lean_setup_writes_a_valid_config_as_the_only_experiment(tmp_path, monke
                                            "config.json"]} <= set(committed)
     assert {"Submission.lean", "Challenge.lean", ".lake/packages"} <= set(committed)
     assert (project / ".lake" / "packages").resolve() == packages.resolve()
+
+
+def test_lean_setup_refuses_a_lean_eval_checkout_on_another_toolchain(tmp_path, monkeypatch, capsys):
+    """The template is pinned to Lean v4.36.0: a lean-eval checkout on another toolchain is
+    refused before anything is written, naming the commit the README's results used."""
+    spec = importlib.util.spec_from_file_location("lean_setup", EXAMPLES / "lean" / "setup.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    checkout = tmp_path / "lean-eval"
+    shutil.copytree(EXAMPLES / "lean" / "tests" / "fixture", checkout)
+    (checkout / "lean-toolchain").write_text("leanprover/lean4:v4.99.0\n")
+    project = tmp_path / "dim"
+    monkeypatch.setattr("sys.argv", ["setup.py", str(checkout), "dimension_formula", "--dir", str(project)])
+    with pytest.raises(SystemExit) as raised:
+        module.main()
+    assert "v4.99.0" in str(raised.value) and "7c03706" in str(raised.value)
+    assert not project.exists()

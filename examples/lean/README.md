@@ -2,15 +2,14 @@
 
 The agent writes a Lean 4 proof of a fixed theorem, using Mathlib v4.36.0. Every accepted
 session is a checkpoint that builds with the theorem's statement intact (`sorry` allowed);
-the run stops once the strict check accepts a complete proof. A problem is either the
-bundled one, the dimension formula for polynomial rings (`problems/dimension-formula/`), or
-any Mathlib-only [lean-eval](https://github.com/leanprover/lean-eval) problem whose holes
+the run stops once the strict check accepts a complete proof. The problems come from
+[lean-eval](https://github.com/leanprover/lean-eval): any Mathlib-only problem whose holes
 are theorems, read from a lean-eval checkout (nothing of lean-eval is vendored here).
 
-Both use lean-eval's layout: the agent writes `Submission.lean` and `Submission/`;
+The project uses lean-eval's layout: the agent writes `Submission.lean` and `Submission/`;
 `Challenge.lean` (the statements), `ChallengeDeps.lean` and `Solution.lean` (restates each
 theorem and uses the submission's) are fixed. Their trusted copies live in the experiment
-folder, `autohelix/<name>/`, with `check.py`.
+folder, `autohelix/<id>/` (the id with `-` for `_`), with `check.py`.
 
 ## What is enforced
 
@@ -24,13 +23,17 @@ verdict; the build's output is shown to the agent but never parsed for metrics.
 |---|---|
 | The statements are unchanged | comparator compares the trusted `Challenge.lean` with the trusted `Solution.lean` built against the submission; a `notation` or local definition that changes what a statement means fails |
 | No extra axioms | `propext`, `Quot.sound`, `Classical.choice` only (the gate also allows `sorryAx`): a new `axiom` or `native_decide` fails |
-| Only the submission counts | other files the agent edits (`Solution.lean`, the lakefile, the experiment folder) are ignored: the trusted copies are used |
-| Metrics can't be printed | `proved` comes from comparator's exit code; `##autohelix[...]` lines in the build output are escaped |
-| Mathlib is the real one | the project links `.lake/packages` to a shared Mathlib: make it read-only to the user the agent runs as (`chown -R root`), or candidate code could change what the check trusts |
+| Only the submission counts | other files are out of the editable scope, so AutoHelix discards edits to them, and `check.py` builds from its trusted copies anyway |
+| Build output can't set metrics | `proved` comes from comparator's exit code; `##autohelix[...]` lines in the build output are escaped |
 
-Not covered: the agent's own session isn't sandboxed. The config disables Claude Code's
-web tools (`--disallowedTools=WebFetch,WebSearch`), but its shell has the network; for a
-benchmark, audit the agent logs for fetches, or run the agent in a container.
+Not covered: the agent's own session isn't sandboxed. It runs as your user and can change
+anything you can write, including what the check itself trusts: the shared Mathlib the
+project links to (`check.py` warns when it's writable), the Lean toolchain, and
+AutoHelix's stored copy of `check.py` under `.autohelix/`. The config disables Claude
+Code's web tools (`--disallowedTools=WebFetch,WebSearch`), but its shell has the network.
+For a benchmark, install the toolchain and Mathlib read-only to the agent's user (the
+results below used root-owned ones), run the agent in a container or as its own user,
+re-check each proof on its own, and audit the agent logs.
 
 ## The loop
 
@@ -49,27 +52,42 @@ Bound a run by dollars: `autohelix run --cost 50`.
 
 ## Set up
 
-Needs Lean v4.36.0 (`lake` on PATH, e.g. from [elan](https://github.com/leanprover/elan))
-and [bubblewrap](https://github.com/containers/bubblewrap) (`bwrap`, for comparator's
-sandbox; Linux). From the AutoHelix checkout:
+Needs Linux, Lean v4.36.0 (`lake` on PATH, e.g. from
+[elan](https://github.com/leanprover/elan)), [bubblewrap](https://github.com/containers/bubblewrap)
+(`bwrap`, for comparator's sandbox), and a lean-eval checkout on Lean v4.36.0 (the results
+below used commit `7c03706`; setup refuses a checkout on another toolchain). From the
+AutoHelix checkout:
 
 ```bash
-python examples/lean/setup.py dimension-formula --dir /tmp/lean-dim
-python examples/lean/setup.py --lean-eval PATH_TO_LEAN_EVAL abel_ruffini --dir /tmp/lean-ar
-cd /tmp/lean-dim && autohelix run --cost 50
+git clone https://github.com/leanprover/lean-eval ~/lean-eval
+git -C ~/lean-eval checkout 7c03706
+python examples/lean/setup.py ~/lean-eval annals_unit_conjecture --dir /tmp/lean-unit
+cd /tmp/lean-unit && autohelix run --cost 50
 ```
+
+The problem ids are the folders of lean-eval's `generated/`.
 
 `--packages DIR` uses an existing Mathlib v4.36.0 `.lake/packages` with its build cache;
 without it, setup prepares one under `~/.cache/autohelix-lean/v4.36.0` (about 7.5 GB,
 `lake exe cache get`). The project links to it, so every copy AutoHelix makes shares it.
 
+## Results
+
+With this setup (2-hour sessions, Claude Code with Opus 5.5, AutoHelix 0.1.1), runs on 20
+lean-eval problems proved 16. Five took a single session and $3–15
+(`annals_unit_conjecture` is a quick first run); the hardest took 6–14 sessions and
+$150–210 (`chen_theorem`, `annals_ulam`, proofs of about 30,000 lines). Each proof was
+re-checked with lean-eval's comparator in paranoid mode (six kernels). Four problems were
+left with one lemma unproved after $150–300 each.
+
 ## Testing the check
 
 `tests/check_cases.py` runs the gate and the strict check on ten known submissions
-(`tests/cases/`, expectations in `tests/cases.json`): the unsolved stub, a partial proof,
-an edited `Solution.lean`, spoofed metric lines, a build error, a new axiom,
-`native_decide`, a weakened statement, notation that redefines a term of the statement,
-and a complete two-file proof of a small test statement (`tests/fixture/`). About 20
+(`tests/cases/`, expectations in `tests/cases.json`) for two test problems in
+`tests/fixture/`, a lean-eval-shaped checkout (the dimension formula for polynomial rings,
+and `two_add_two`): the unsolved stub, a partial proof, an edited `Solution.lean`, spoofed
+metric lines, a build error, a new axiom, `native_decide`, a weakened statement, notation
+that redefines a term of the statement, and a complete two-file proof. About 20
 minutes; run it after changing `check.py`:
 
 ```bash
