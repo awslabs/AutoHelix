@@ -18,6 +18,7 @@ guidance.
 | [**sorting**](sorting/) | Sorting speed | Sorting implementation |
 | [**AlgoTune**](algotune/) | Solver speed | Solver implementation |
 | [**KernelBench**](kernelbench/setup.py) | GPU kernel speed | PyTorch implementation |
+| [**lean**](lean/) | A Lean proof of a [lean-eval](https://github.com/leanprover/lean-eval) problem, pass or fail (checked by `lake comparator`) | Proof files (`Submission.lean`, `Submission/`) |
 | [**ml-recipe**](ml-recipe/) | Training recipe | Preprocessing, model choice, and hyperparameters |
 | [**posttrain**](posttrain/) | Trained model | Training code and generated model weights |
 | [**autoresearch**](autoresearch/) | Validation bits per byte of a small GPT | Training script |
@@ -28,8 +29,9 @@ guidance.
 
 The checks and evaluators remain outside the agent's editable surface. See each
 example's configuration (`autohelix/<name>/config.yaml`; AlgoTune's and
-KernelBench's is `templates/config.yaml.tmpl`, which their setup writes there) or
-README for its exact gates, observe entries, and setup.
+KernelBench's is `templates/config.yaml.tmpl`, which their setup writes there;
+Lean's is written by its `setup.py`) or README for its exact gates, observe
+entries, and setup.
 
 ## Set Up an Example
 
@@ -56,7 +58,8 @@ cd /tmp/autohelix-sorting
 autohelix run -n 2
 ```
 
-AlgoTune and KernelBench use their own setup commands:
+AlgoTune, KernelBench and Lean use their own setup commands (Lean needs Lean
+v4.36.0 and bubblewrap: see [its README](lean/)):
 
 ```bash
 python examples/algotune/setup.py --list --algotune PATH_TO_ALGOTUNE
@@ -67,6 +70,9 @@ python examples/kernelbench/setup.py --download
 python examples/kernelbench/setup.py --list
 python examples/kernelbench/setup.py L1_1_Square_matrix_multiplication \
   --dir /tmp/autohelix-kernelbench
+
+python examples/lean/setup.py PATH_TO_LEAN_EVAL annals_unit_conjecture \
+  --dir /tmp/autohelix-lean
 ```
 
 ## KernelBench Tasks (GPU kernel optimization)

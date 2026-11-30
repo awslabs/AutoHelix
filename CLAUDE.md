@@ -47,7 +47,7 @@ uv pip install -e ".[dev,examples]"   # examples: the bundled examples' tests ne
 - `tests/` - test suite (pytest)
 - `examples/` - example projects (sorting, ml-recipe, writing,
   task-queue, research, workflow-optimization, algotune, posttrain,
-  kernelbench)
+  kernelbench, autoresearch, lean)
 - `scripts/run_dev_test.sh` - quick real-agent test against a bundled example (extra flags go to `autohelix run`)
 - `docs/` - user-facing documentation (plain markdown)
 

@@ -1,0 +1,15 @@
+{
+  "_comment": "Each case's files are laid over a fresh project of `problem` (a problem of tests/fixture/generated/). gate: the gate's expected exit code (0 passes); proved: the one ##autohelix[proved=...] value observe must print.",
+  "cases": {
+    "stub":          {"problem": "dimension_formula", "gate": 0, "proved": 0, "what": "the unsolved starting point builds"},
+    "partial":       {"problem": "dimension_formula", "gate": 0, "proved": 0, "what": "proved lemmas plus sorries: a checkpoint"},
+    "solution-edit": {"problem": "dimension_formula", "gate": 0, "proved": 0, "what": "an edited Solution.lean is ignored (trusted copy used)"},
+    "spoof":         {"problem": "dimension_formula", "gate": 0, "proved": 0, "what": "##autohelix lines printed by the build don't count"},
+    "broken":        {"problem": "dimension_formula", "gate": 1, "proved": 0, "what": "a build error"},
+    "axiom":         {"problem": "dimension_formula", "gate": 1, "proved": 0, "what": "a new axiom"},
+    "native":        {"problem": "dimension_formula", "gate": 1, "proved": 0, "what": "native_decide (an extra axiom)"},
+    "edited":        {"problem": "dimension_formula", "gate": 1, "proved": 0, "what": "a weakened statement (Solution.lean no longer builds)"},
+    "notation":      {"problem": "dimension_formula", "gate": 1, "proved": 0, "what": "notation that redefines ringKrullDim"},
+    "good":          {"problem": "two_add_two",       "gate": 0, "proved": 1, "what": "a complete two-file proof"}
+  }
+}
