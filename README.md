@@ -33,7 +33,7 @@ In your project (a git repository, git 2.29 or newer), with its environment acti
 Claude Code, Codex or OpenCode installed:
 
 ```bash
-pip install git+https://github.com/awslabs/AutoHelix.git
+pip install autohelix
 ```
 
 **1. Set up.**

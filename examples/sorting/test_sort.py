@@ -44,3 +44,13 @@ def test_does_not_mutate_input():
     original = arr.copy()
     sort_list(arr)
     assert arr == original, "sort_list must not modify its input"
+
+
+def test_wide_integers():
+    arr = [2**70, -(2**65), 0, 2**63, -1, 10**12]
+    assert sort_list(arr) == sorted(arr)
+
+
+def test_floats_and_mixed():
+    arr = [3.5, -1, 2, 1e300, -0.25, 7, 2**64]
+    assert sort_list(arr) == sorted(arr)

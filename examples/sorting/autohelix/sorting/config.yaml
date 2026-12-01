@@ -8,7 +8,7 @@ observe:
   - name: bench
     command: python benchmark.py
     metrics:
-      speed: higher
+      speedup: higher
 
 scope:
   editable: [sort.py]

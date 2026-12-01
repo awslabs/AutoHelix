@@ -79,7 +79,7 @@ pytest -m slow            # run slow tests (requires real agent)
 bash scripts/run_dev_test.sh              # manual test with real agent (sorting, 1 iteration)
 ```
 
-Before a release, check each real backend by hand: the suite tests their flags and stream formats only against synthetic lines. For each installed CLI (`claude-code`, `codex`, `opencode`):
+Before a release, check each real backend by hand: the suite tests their flags and stream formats only against synthetic lines. For each installed CLI (`claude-code`, `codex`, `opencode`; OpenCode can't be a judge: give its run's `ask:`/`review:` entries `agent: {cli: claude-code}` and skip step 4; Codex and OpenCode need `agent.model`, OpenCode on Bedrock also `AWS_PROFILE`):
 
 1. `P=$(mktemp -d)/sorting; python examples/setup_example.py sorting --dir "$P"; cd "$P"`.
 2. In `autohelix/sorting/config.yaml`, set `agent: {cli: <cli>}`, add a gate `- ask: Does sort_list still sort?` and an observe entry `- name: review` / `review: Review the diff. What is the most important next fix?`; `git commit -qam cli`.
