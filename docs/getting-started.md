@@ -4,10 +4,10 @@
 
 AutoHelix needs Python 3.11 or newer and git 2.29 or newer (`git --version`).
 
-Install the CLI and its agent skill from git (until the PyPI release):
+Install the CLI and its agent skill from PyPI:
 
 ```bash
-pip install git+https://github.com/awslabs/AutoHelix.git
+pip install autohelix
 ```
 
 Or install from source for the repository's example projects:
@@ -290,7 +290,7 @@ cd sorting
 autohelix run -n 3
 ```
 
-Optimizes bubble sort. An observe entry (`python benchmark.py`) tracks the `speed` metric.
+Optimizes bubble sort. An observe entry (`python benchmark.py`) tracks the `speedup` metric (the original bubble sort, `reference.py`, timed against `sort.py`).
 
 ### Writing (review-driven quality)
 
@@ -307,5 +307,5 @@ Improves a short blog post guided by a `review:` observe entry: no numeric metri
 AlgoTune's 154 algorithmic optimization tasks, scored as AlgoTune does (reference time /
 solver time, only when every output passes the task's check). The evaluation runs in a
 container, where the instances and the evaluator are out of the agent's reach:
-[examples/algotune](../examples/algotune/README.md) has the images, the runner and a
+[examples/algotune](https://github.com/awslabs/AutoHelix/tree/main/examples/algotune) has the images, the runner and a
 comparison of AutoHelix with independent attempts and Claude Code `/goal` on 30 tasks.

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-01
 
 A redesign. 0.1.1 configs and run state don't carry over: rewrite the config
 (every old key is an error naming its replacement; see

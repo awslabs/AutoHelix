@@ -120,6 +120,9 @@ measurement check a speedup well enough to land it automatically.
 
   The run stores it with the experiment, and commands run it from their own
   copy (`$AUTOHELIX_EXPERIMENT`), so the agent can read it but not change it.
+  One that imports the project's code (`from solver import solve`) runs as
+  `PYTHONPATH=. python "$AUTOHELIX_EXPERIMENT/bench.py"`: Python puts the
+  script's folder on its path, not the copy.
   Running it once during setup is the cheap check that the metric prints.
 - **The tests and the benchmark stay outside `scope.editable`**, so the agent
   can't change what it is measured by.

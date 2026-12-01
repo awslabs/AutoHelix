@@ -94,8 +94,10 @@ writing and research), read `patterns.md` in the docs.
   print `##autohelix[name=value]` lines, so propose a small script in the
   experiment folder (`autohelix/perf/bench.py`, run as
   `python "$AUTOHELIX_EXPERIMENT/bench.py"`) that runs the tool and prints
-  the line, with its code in the proposal. Running it once is the cheap check
-  that the metric prints.
+  the line, with its code in the proposal. A script that imports the
+  project's code runs as `PYTHONPATH=. python "$AUTOHELIX_EXPERIMENT/bench.py"`:
+  Python puts the script's folder on its path, not the copy. Running it once
+  is the cheap check that the metric prints.
 - **A new evaluator** (check, benchmark, validator) is part of the proposal:
   what it checks or measures, representative cases and limits, likely
   runtime and model cost, and whether it gates or informs. Label it as not yet

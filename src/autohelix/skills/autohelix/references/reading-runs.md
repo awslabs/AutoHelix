@@ -80,6 +80,7 @@ each iteration's `cost` its own; in a record, each entry of `calls` (`role`
 `agent` or `command` for `ask`/`review` calls) has `usage.cost_usd` and
 `cost_source` (`calculated` is a Codex estimate). `cost_incomplete: true`
 means some call reported no cost: the total is a lower bound, not the cost.
+The summary's calls are in `.internal/usage/summary.jsonl`, not in a record.
 Model calls the project's own commands make (other than `autohelix ask` /
 `review`) aren't counted.
 
