@@ -597,8 +597,7 @@ hints), OpenCode through a plugin. Every agent can run
 
 The agent plans around the time it sees left, so a tight `agent.timeout` also makes for
 smaller changes. Use it as a safety net well above a normal iteration, and bound the run
-with `--time` and `--cost` instead. In the [BIRD example](../examples/bird/README.md#results), a
-15-minute limit gave half the gain of runs without one, at a higher optimizer cost.
+with `--time` and `--cost` instead.
 
 ## Prompt template
 
