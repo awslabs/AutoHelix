@@ -162,7 +162,7 @@ The goal can be anything that can be checked, either with a script or with an ag
 
 | | Pass or fail | Better or worse |
 |---|---|---|
-| **Checked by a script** | Fix a failing test, finish a Lean proof ([lean](examples/lean)) | Speed up code, raise a model's accuracy, cut an agent's cost ([sorting](examples/sorting), [AlgoTune](examples/algotune), [KernelBench](examples/kernelbench), [posttrain](examples/posttrain), [autoresearch](examples/autoresearch), [workflow-optimization](examples/workflow-optimization)) |
+| **Checked by a script** | Fix a failing test, finish a Lean proof ([lean](examples/lean)) | Speed up code, raise a model's accuracy, cut an agent's cost ([sorting](examples/sorting), [AlgoTune](examples/algotune), [KernelBench](examples/kernelbench), [posttrain](examples/posttrain), [autoresearch](examples/autoresearch), [workflow-optimization](examples/workflow-optimization), [BIRD](examples/bird)) |
 | **Checked by an agent** | Implement every item of a spec, with a reviewer tracking what's missing ([task-queue](examples/task-queue)) | Improve research or writing, with a reviewer saying what to improve next ([research](examples/research), [writing](examples/writing)) |
 
 The agent proposes changes toward the goal. Gates are the constraints the result must meet
@@ -229,6 +229,16 @@ $27–36; `/goal` 4.3% for $36–37; `program.md` 2.3% for $20–45 ([details](e
     <img alt="val_bpb improvement against cumulative API cost: AutoHelix reaches 4.8%, /goal 4.3%, program.md 2.3%, two runs each" src="assets/autoresearch_cost-light.png" width="820">
   </picture>
 </p>
+
+**Harness optimization.** As an illustration of improving an agent rather than code, AutoHelix
+reworked a simple text-to-SQL agent running on Claude Haiku 5.5 for
+[BIRD](https://bird-bench.github.io/) Mini-Dev. The optimizer worked on 4 databases, and the
+final agent was scored afterwards on 4 others that no run had seen. Over five runs (Claude
+Opus 5.5, $3.9–5.9 each), accuracy on those unseen databases rose from 77.4% by 8.1 points on
+average; five Claude Code `/goal` sessions with the same goal averaged 6.0 points, each
+stopping on its own after $1.5–4.5. The changes were the familiar ones: the schema and data profiles up front, a check
+of the query before submitting, and several attempts settled by a vote or a judge
+([details](examples/bird/README.md)).
 
 ## More features
 

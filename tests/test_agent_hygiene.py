@@ -1,5 +1,5 @@
-"""What the main agent is given: its environment (no `AUTOHELIX_PROJECT` or
-`AUTOHELIX_RUN_DIR`, `AUTOHELIX_ITERATION` added) and a copy without the config file and
+"""What the main agent is given: its environment (no `AUTOHELIX_PROJECT`,
+`AUTOHELIX_RUN_DIR` or `AUTOHELIX_CALL`, `AUTOHELIX_ITERATION` added) and a copy without the config file and
 its prompt template. Hygiene, not a boundary: commands keep both variables, and the
 removal is never committed."""
 
@@ -11,7 +11,7 @@ from autohelix.iteration import _remove_file
 from tests.helpers import CONFIG, config_file, configure, git, latest_run
 
 TEMPLATE = CONFIG.replace("config.yaml", "prompt.md")
-VARIABLES = ("AUTOHELIX_PROJECT", "AUTOHELIX_RUN_DIR", "AUTOHELIX_RUN_ID", "AUTOHELIX_ITERATION")
+VARIABLES = ("AUTOHELIX_PROJECT", "AUTOHELIX_RUN_DIR", "AUTOHELIX_CALL", "AUTOHELIX_RUN_ID", "AUTOHELIX_ITERATION")
 
 
 def _watch_agent(monkeypatch, also=None):
@@ -36,6 +36,7 @@ def test_the_agent_gets_its_run_and_iteration_but_not_the_project_or_run_folder(
     # Inherited values (the harness started inside another run's command) don't reach it either.
     monkeypatch.setenv("AUTOHELIX_PROJECT", "/elsewhere")
     monkeypatch.setenv("AUTOHELIX_RUN_DIR", "/elsewhere/run")
+    monkeypatch.setenv("AUTOHELIX_CALL", "gates/1")
     configure(project, gates=[f'[ "$AUTOHELIX_PROJECT" = "{project.resolve()}" ]',
                               '[ -d "$AUTOHELIX_RUN_DIR" ] && [ "$AUTOHELIX_ITERATION" -ge 0 ]'])
     seen = _watch_agent(monkeypatch)
@@ -44,7 +45,7 @@ def test_the_agent_gets_its_run_and_iteration_but_not_the_project_or_run_folder(
     harness.close()
     run = latest_run(project)
     assert [s["env"] for s in seen] == [
-        {"AUTOHELIX_PROJECT": None, "AUTOHELIX_RUN_DIR": None, "AUTOHELIX_RUN_ID": run.run_id,
+        {"AUTOHELIX_PROJECT": None, "AUTOHELIX_RUN_DIR": None, "AUTOHELIX_CALL": None, "AUTOHELIX_RUN_ID": run.run_id,
          "AUTOHELIX_ITERATION": str(n)} for n in (1, 2)]
     records = harness.history.load()
     assert [r.accepted for r in records] == [True, True, True]  # the gates saw both variables

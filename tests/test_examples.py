@@ -15,7 +15,7 @@ EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 # Scaffolded by their own setup.py from templates/config.yaml.tmpl, no config in the folder.
 SCAFFOLDED = {"algotune", "kernelbench"}
 # Laid out by its own setup.py from template/, which holds the experiment.
-TEMPLATED = {"autoresearch"}
+TEMPLATED = {"autoresearch", "bird"}
 # Its setup.py writes the config, one per problem (examples/lean/setup.py's CONFIG).
 GENERATED = {"lean"}
 BUNDLED = sorted(d.name for d in EXAMPLES.iterdir() if d.is_dir() and d.name not in SCAFFOLDED | TEMPLATED | GENERATED
