@@ -6,7 +6,7 @@ it, and prints run instructions. A bundled example is any directory here with
 an experiment config, `autohelix/<name>/config.yaml` (a bare `autohelix run` runs
 the only one).
 
-AlgoTune and KernelBench tasks have their own `setup.py` under `examples/` —
+AlgoTune, BIRD and KernelBench tasks have their own `setup.py` under `examples/` —
 they fetch tasks from upstream suites rather than ship ready-to-run projects.
 So does autoresearch, which fetches upstream and its data onto a GPU box.
 
@@ -100,6 +100,7 @@ def print_list() -> None:
         for name in bundled | reference
     }
     entries["algotune"] = "set up tasks from an AlgoTune checkout: examples/algotune/README.md"
+    entries["bird"] = "download BIRD Mini-Dev with examples/bird/setup.py"
     entries["kernelbench"] = "download tasks with examples/kernelbench/setup.py"
     entries["autoresearch"] = "set up on a GPU box with examples/autoresearch/setup.py"
 

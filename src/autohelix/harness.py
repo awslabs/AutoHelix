@@ -774,9 +774,12 @@ class Harness:
 
         # The agent is told its run and iteration, not where the project or the run's
         # state is (hygiene, not a boundary: gate, observe and stop commands get those).
+        # Nor `$AUTOHELIX_CALL`, which only those commands have: an evaluation script can
+        # refuse to run without it, so the agent can't query it between its changes.
         deadline_env = {
             "AUTOHELIX_PROJECT": None,
             "AUTOHELIX_RUN_DIR": None,
+            "AUTOHELIX_CALL": None,
             "AUTOHELIX_RUN_ID": self.paths.run_id,
             "AUTOHELIX_ITERATION": str(iteration),
             "AUTOHELIX_ITERATION_START": str(int(time.time())),

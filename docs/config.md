@@ -595,6 +595,10 @@ hints), OpenCode through a plugin. Every agent can run
 `bash "$AUTOHELIX_TIME_LEFT_SCRIPT"`, and the prompt says so. See
 [ML Experiments](ml-experiments.md) for when this matters.
 
+The agent plans around the time it sees left, so a tight `agent.timeout` also makes for
+smaller changes. Use it as a safety net well above a normal iteration, and bound the run
+with `--time` and `--cost` instead.
+
 ## Prompt template
 
 `prompt_template:` is optional: a [Jinja2](https://jinja.palletsprojects.com/)

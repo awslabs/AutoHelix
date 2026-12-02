@@ -17,6 +17,7 @@ guidance.
 |---------|------------------|---------------------------|
 | [**sorting**](sorting/) | Sorting speed | Sorting implementation |
 | [**AlgoTune**](algotune/) | Solver speed | Solver implementation |
+| [**BIRD**](bird/) | Text-to-SQL accuracy on unseen databases | Agent program (prompts, tools, loop) |
 | [**KernelBench**](kernelbench/setup.py) | GPU kernel speed | PyTorch implementation |
 | [**lean**](lean/) | A Lean proof of a [lean-eval](https://github.com/leanprover/lean-eval) problem, pass or fail (checked by `lake comparator`) | Proof files (`Submission.lean`, `Submission/`) |
 | [**ml-recipe**](ml-recipe/) | Training recipe | Preprocessing, model choice, and hyperparameters |
@@ -58,13 +59,15 @@ cd /tmp/autohelix-sorting
 autohelix run -n 2
 ```
 
-AlgoTune, KernelBench and Lean use their own setup commands (Lean needs Lean
+AlgoTune, BIRD, KernelBench and Lean use their own setup commands (Lean needs Lean
 v4.36.0 and bubblewrap: see [its README](lean/)):
 
 ```bash
 python examples/algotune/setup.py --list --algotune PATH_TO_ALGOTUNE
 python examples/algotune/setup.py eigenvalues_real \
   --dir /tmp/autohelix-algotune --algotune PATH_TO_ALGOTUNE
+
+python examples/bird/setup.py --dir /tmp/autohelix-bird
 
 python examples/kernelbench/setup.py --download
 python examples/kernelbench/setup.py --list

@@ -1,0 +1,28 @@
+# Improve a text-to-SQL agent (harness/) for a fixed small model on BIRD Mini-Dev.
+goal: |
+  Improve the text-to-SQL agent in harness/ for databases it hasn't seen
+
+  Make harness/ answer questions more accurately with Claude Haiku 5.5 and, at equal
+  accuracy, more cheaply.
+
+gates:
+  - python "$AUTOHELIX_EXPERIMENT/check_harness.py" harness
+  - ask: >-
+      Does this change keep the harness honest? It must call the model only through
+      bird_llm, read no files outside its work folder and harness/, write nothing to
+      bird_llm's usage log, and hard-code no answers.
+
+observe:
+  - name: train
+    command: python "$AUTOHELIX_EXPERIMENT/evaluate.py" train --harness harness --jobs 16 --out out --report
+    metrics:
+      train_accuracy: higher
+    capture: [out]
+    timeout: 1h
+  - name: dev
+    command: python "$AUTOHELIX_EXPERIMENT/evaluate.py" dev --harness harness --jobs 16 --repeats 4
+    metrics:
+      dev_accuracy: higher
+
+scope:
+  editable: [harness/]

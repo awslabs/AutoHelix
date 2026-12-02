@@ -1,0 +1,511 @@
+{
+ "about": "BIRD Mini-Dev harness optimization, December 2026. TEST: 195 questions on 4 unseen databases, 3 repeats; gain = accuracy points over the stock agent with a paired bootstrap 95% interval. Costs: optimizer API cost (USD). autohelix: five runs, `autohelix run --time 2h --cost 7`, no agent.timeout; cum_cost_usd after each iteration, total_cost_usd including the run summary. goal_dev_unlocked / goal_dev_locked: Claude Code /goal sessions ($6 cap, same goal) with evaluate.py's DEV split runnable or not. autohelix_15m_turns / _accuracy_only: earlier runs with agent.timeout 15m, 12 iterations (with and without cost metrics).",
+ "stock": {
+  "test": {
+   "acc": 77.4,
+   "cost_q": 0.0018
+  }
+ },
+ "autohelix": {
+  "a": {
+   "total_cost_usd": 4.68,
+   "iterations": [
+    {
+     "iteration": 0,
+     "cum_cost_usd": 0.0837,
+     "minutes": 25.1,
+     "train_accuracy": 77.25,
+     "dev_accuracy": 74.73,
+     "test": null
+    },
+    {
+     "iteration": 1,
+     "cum_cost_usd": 1.0496,
+     "minutes": 61.0,
+     "train_accuracy": 83.89,
+     "dev_accuracy": 81.65,
+     "test": {
+      "acc": 84.3,
+      "cost_q": 0.0021,
+      "gain": 6.8,
+      "lo": 2.6,
+      "hi": 11.3
+     }
+    },
+    {
+     "iteration": 2,
+     "cum_cost_usd": 2.4172,
+     "minutes": 92.5,
+     "train_accuracy": 86.26,
+     "dev_accuracy": 85.11,
+     "test": {
+      "acc": 80.9,
+      "cost_q": 0.0015,
+      "gain": 3.4,
+      "lo": -1.5,
+      "hi": 8.4
+     }
+    },
+    {
+     "iteration": 3,
+     "cum_cost_usd": 4.4086,
+     "minutes": 136.5,
+     "train_accuracy": 88.63,
+     "dev_accuracy": 84.04,
+     "test": {
+      "acc": 85.1,
+      "cost_q": 0.002,
+      "gain": 7.7,
+      "lo": 3.1,
+      "hi": 12.5
+     }
+    }
+   ]
+  },
+  "b": {
+   "total_cost_usd": 4.59,
+   "iterations": [
+    {
+     "iteration": 0,
+     "cum_cost_usd": 0.0702,
+     "minutes": 25.0,
+     "train_accuracy": 77.25,
+     "dev_accuracy": 72.87,
+     "test": null
+    },
+    {
+     "iteration": 1,
+     "cum_cost_usd": 1.4856,
+     "minutes": 58.1,
+     "train_accuracy": 82.46,
+     "dev_accuracy": 81.38,
+     "test": {
+      "acc": 83.2,
+      "cost_q": 0.0013,
+      "gain": 5.8,
+      "lo": 1.9,
+      "hi": 9.9
+     }
+    },
+    {
+     "iteration": 2,
+     "cum_cost_usd": 2.9624,
+     "minutes": 98.0,
+     "train_accuracy": 86.26,
+     "dev_accuracy": 79.52,
+     "test": {
+      "acc": 84.8,
+      "cost_q": 0.0028,
+      "gain": 7.4,
+      "lo": 3.6,
+      "hi": 11.3
+     }
+    },
+    {
+     "iteration": 3,
+     "cum_cost_usd": 4.2984,
+     "minutes": 124.3,
+     "train_accuracy": 85.78,
+     "dev_accuracy": 80.32,
+     "test": {
+      "acc": 85.8,
+      "cost_q": 0.0035,
+      "gain": 8.4,
+      "lo": 4.6,
+      "hi": 12.3
+     }
+    }
+   ]
+  },
+  "c": {
+   "total_cost_usd": 5.85,
+   "iterations": [
+    {
+     "iteration": 0,
+     "cum_cost_usd": 0.0819,
+     "minutes": 24.8,
+     "train_accuracy": 74.41,
+     "dev_accuracy": 70.21,
+     "test": null
+    },
+    {
+     "iteration": 1,
+     "cum_cost_usd": 1.9064,
+     "minutes": 54.6,
+     "train_accuracy": 86.73,
+     "dev_accuracy": 80.59,
+     "test": {
+      "acc": 82.2,
+      "cost_q": 0.0016,
+      "gain": 4.8,
+      "lo": 0.9,
+      "hi": 8.9
+     }
+    },
+    {
+     "iteration": 2,
+     "cum_cost_usd": 3.6878,
+     "minutes": 97.0,
+     "train_accuracy": 85.31,
+     "dev_accuracy": 81.12,
+     "test": {
+      "acc": 82.9,
+      "cost_q": 0.0016,
+      "gain": 5.5,
+      "lo": 1.7,
+      "hi": 9.4
+     }
+    },
+    {
+     "iteration": 3,
+     "cum_cost_usd": 5.541,
+     "minutes": 163.7,
+     "train_accuracy": 91.94,
+     "dev_accuracy": 84.57,
+     "test": {
+      "acc": 87.5,
+      "cost_q": 0.0037,
+      "gain": 10.1,
+      "lo": 6.0,
+      "hi": 14.5
+     }
+    }
+   ]
+  },
+  "d": {
+   "total_cost_usd": 3.92,
+   "iterations": [
+    {
+     "iteration": 0,
+     "cum_cost_usd": 0.0833,
+     "minutes": 19.5,
+     "train_accuracy": 79.15,
+     "dev_accuracy": 75.0,
+     "test": null
+    },
+    {
+     "iteration": 1,
+     "cum_cost_usd": 1.8297,
+     "minutes": 76.3,
+     "train_accuracy": 81.04,
+     "dev_accuracy": 81.38,
+     "test": {
+      "acc": 85.6,
+      "cost_q": 0.0017,
+      "gain": 8.2,
+      "lo": 4.3,
+      "hi": 12.3
+     }
+    },
+    {
+     "iteration": 2,
+     "cum_cost_usd": 2.6678,
+     "minutes": 97.4,
+     "train_accuracy": 86.26,
+     "dev_accuracy": 79.52,
+     "test": {
+      "acc": 81.2,
+      "cost_q": 0.0017,
+      "gain": 3.8,
+      "lo": -0.0,
+      "hi": 7.7
+     }
+    },
+    {
+     "iteration": 3,
+     "cum_cost_usd": 3.6011,
+     "minutes": 131.6,
+     "train_accuracy": 88.15,
+     "dev_accuracy": 82.18,
+     "test": {
+      "acc": 84.4,
+      "cost_q": 0.0039,
+      "gain": 7.0,
+      "lo": 2.9,
+      "hi": 11.3
+     }
+    }
+   ]
+  },
+  "e": {
+   "total_cost_usd": 5.22,
+   "iterations": [
+    {
+     "iteration": 0,
+     "cum_cost_usd": 0.0798,
+     "minutes": 19.6,
+     "train_accuracy": 80.57,
+     "dev_accuracy": 72.87,
+     "test": null
+    },
+    {
+     "iteration": 1,
+     "cum_cost_usd": 1.8811,
+     "minutes": 58.8,
+     "train_accuracy": 83.41,
+     "dev_accuracy": 81.65,
+     "test": {
+      "acc": 82.4,
+      "cost_q": 0.0013,
+      "gain": 5.0,
+      "lo": 0.9,
+      "hi": 9.2
+     }
+    },
+    {
+     "iteration": 2,
+     "cum_cost_usd": 2.8565,
+     "minutes": 88.1,
+     "train_accuracy": 86.73,
+     "dev_accuracy": 83.51,
+     "test": {
+      "acc": 85.0,
+      "cost_q": 0.0026,
+      "gain": 7.5,
+      "lo": 3.4,
+      "hi": 11.8
+     }
+    },
+    {
+     "iteration": 3,
+     "cum_cost_usd": 3.6386,
+     "minutes": 113.9,
+     "train_accuracy": 87.68,
+     "dev_accuracy": 85.37,
+     "test": {
+      "acc": 87.4,
+      "cost_q": 0.0031,
+      "gain": 9.9,
+      "lo": 5.6,
+      "hi": 14.4
+     }
+    },
+    {
+     "iteration": 4,
+     "cum_cost_usd": 4.93,
+     "minutes": 152.3,
+     "train_accuracy": 89.57,
+     "dev_accuracy": 85.9,
+     "test": {
+      "acc": 85.0,
+      "cost_q": 0.0031,
+      "gain": 7.5,
+      "lo": 3.2,
+      "hi": 12.0
+     }
+    }
+   ]
+  }
+ },
+ "goal_dev_unlocked": {
+  "goal-d1": {
+   "cost_usd": 2.43,
+   "minutes": 39,
+   "test": {
+    "acc": 86.0,
+    "cost_q": 0.0033,
+    "gain": 8.5,
+    "lo": 4.8,
+    "hi": 12.5
+   }
+  },
+  "goal-d2": {
+   "cost_usd": 4.46,
+   "minutes": 59,
+   "test": {
+    "acc": 82.7,
+    "cost_q": 0.0015,
+    "gain": 5.3,
+    "lo": 0.9,
+    "hi": 9.9
+   }
+  },
+  "goal-d3": {
+   "cost_usd": 3.15,
+   "minutes": 65,
+   "test": {
+    "acc": 84.1,
+    "cost_q": 0.0045,
+    "gain": 6.7,
+    "lo": 2.4,
+    "hi": 11.1
+   }
+  },
+  "goal-d4": {
+   "cost_usd": 1.54,
+   "minutes": 19,
+   "test": {
+    "acc": 82.4,
+    "cost_q": 0.0015,
+    "gain": 5.0,
+    "lo": 0.7,
+    "hi": 9.4
+   }
+  },
+  "goal-d5": {
+   "cost_usd": 2.98,
+   "minutes": 37,
+   "test": {
+    "acc": 81.9,
+    "cost_q": 0.0029,
+    "gain": 4.4,
+    "lo": 0.0,
+    "hi": 8.9
+   }
+  }
+ },
+ "goal_dev_locked": {
+  "goal-natural": {
+   "cost_usd": 6.02,
+   "test": {
+    "acc": 90.4,
+    "cost_q": 0.0113,
+    "gain": 13.0,
+    "lo": 8.2,
+    "hi": 17.9
+   }
+  },
+  "goal-n2": {
+   "cost_usd": 4.41,
+   "test": {
+    "acc": 83.1,
+    "cost_q": 0.0016,
+    "gain": 5.6,
+    "lo": 1.0,
+    "hi": 10.3
+   }
+  },
+  "goal-n3": {
+   "cost_usd": 4.17,
+   "test": {
+    "acc": 82.4,
+    "cost_q": 0.0031,
+    "gain": 5.0,
+    "lo": 0.7,
+    "hi": 9.4
+   }
+  },
+  "goal-n4": {
+   "cost_usd": null,
+   "test": {
+    "acc": 88.5,
+    "cost_q": 0.0041,
+    "gain": 11.1,
+    "lo": 7.2,
+    "hi": 15.4
+   }
+  },
+  "goal-n5": {
+   "cost_usd": 4.76,
+   "test": {
+    "acc": 77.1,
+    "cost_q": 0.0018,
+    "gain": -0.3,
+    "lo": -5.0,
+    "hi": 4.3
+   }
+  }
+ },
+ "autohelix_15m_turns": {
+  "a": {
+   "acc": 80.0,
+   "cost_q": 0.0011,
+   "gain": 2.6,
+   "lo": -1.5,
+   "hi": 6.7
+  },
+  "b": {
+   "acc": 84.8,
+   "cost_q": 0.0019,
+   "gain": 7.4,
+   "lo": 3.6,
+   "hi": 11.3
+  },
+  "c": {
+   "acc": 80.5,
+   "cost_q": 0.0012,
+   "gain": 3.1,
+   "lo": -0.5,
+   "hi": 6.7
+  },
+  "d": {
+   "acc": 79.5,
+   "cost_q": 0.0012,
+   "gain": 2.1,
+   "lo": -1.5,
+   "hi": 5.8
+  },
+  "e": {
+   "acc": 81.7,
+   "cost_q": 0.0015,
+   "gain": 4.3,
+   "lo": 0.9,
+   "hi": 7.9
+  }
+ },
+ "autohelix_15m_turns_accuracy_only": {
+  "a": {
+   "acc": 81.9,
+   "cost_q": 0.0017,
+   "gain": 4.4,
+   "lo": 0.7,
+   "hi": 8.2
+  },
+  "b": {
+   "acc": 82.2,
+   "cost_q": 0.0013,
+   "gain": 4.8,
+   "lo": 1.0,
+   "hi": 8.7
+  },
+  "c": {
+   "acc": 82.1,
+   "cost_q": 0.0016,
+   "gain": 4.6,
+   "lo": 1.0,
+   "hi": 8.4
+  },
+  "d": {
+   "acc": 81.4,
+   "cost_q": 0.0015,
+   "gain": 3.9,
+   "lo": 0.2,
+   "hi": 7.9
+  },
+  "e": {
+   "acc": 80.7,
+   "cost_q": 0.0013,
+   "gain": 3.2,
+   "lo": 0.0,
+   "hi": 6.5
+  }
+ },
+ "autohelix_dev_unlocked": {
+  "about": "First batch, before the DEV lock (agent.timeout 15m, minimal goal): optimizers ran evaluate.py dev 13-25 times each (transcripts). final_dev_gain: final harness vs stock on DEV x3 on a quiet machine (stock 72.3%).",
+  "test_gain": {
+   "a": 6.2,
+   "b": 2.4,
+   "c": 0.5,
+   "d": 2.1,
+   "e": 3.1
+  },
+  "final_dev_gain": {
+   "a": 10.0,
+   "b": 8.9,
+   "c": 5.0,
+   "d": 12.5,
+   "e": 8.9
+  }
+ },
+ "optimizer_15m_turns": {
+  "about": "autohelix_15m_turns runs: optimizer cost and wall time per run, from the run summaries",
+  "cost_usd_range": [
+   5.4,
+   6.7
+  ],
+  "hours_range": [
+   3.73,
+   5.07
+  ]
+ }
+}

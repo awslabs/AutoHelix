@@ -291,6 +291,14 @@ characters.
 Editing the template is also how you can keep an evaluation *out of the agent's view*, useful for measuring generalization without the agent optimizing against the eval itself. Two prompt-only levers:
 
 - **Don't list the eval command.** Drop the `observe` (or `gates`) loop from your `prompt_template:` file. The command still runs and its metric still gates and ranks the run; it just isn't named in the prompt. Its output is still in the agent's copy under `.autohelix-iteration/iterations/NNN/`: an observe entry's `observe/<name>/` (a review's transcript included), and a *failing* gate's whole `gates/<k>/` folder (`command.txt`, so the gate's command verbatim, stdout, stderr, and an `ask:` gate's judge transcript; passing gates' output is not copied). A gate's command is in every record too (`record.json`, `history.jsonl`), so leaving a gate out of the prompt doesn't hide its command. So keep what it prints minimal, and prefer an observe entry or a gate that says little when it fails.
+- **Let only the checks run it.** An agent that can run the eval itself will, to choose between its changes, and the eval then becomes a second tuning set: its number stops measuring generalization. In five runs of the BIRD example before the lock, the optimizers ran the DEV evaluation 13–25 times each; DEV rose about 9 points and the unseen TEST databases about 3 (`results/bird/results.json`). AutoHelix sets `$AUTOHELIX_CALL` for gate, observe and stop commands, not in the agent's own shell, so the eval script can refuse without it:
+
+  ```python
+  if not os.environ.get("AUTOHELIX_CALL"):
+      sys.exit("this evaluation runs only in AutoHelix's checks after each iteration")
+  ```
+
+  The agent still sees the number in its history; it just can't query it between changes. Getting around it means setting the variable by hand, which shows in the agent's transcript. If the eval runs code the agent wrote, don't pass the variable on to it: the BIRD evaluator strips `AUTOHELIX_*` from the harness's environment.
 - **Fence the agent into its copy.** Add an explicit instruction to only read and write inside `{{ copy }}`, and keep the eval script *and* any answer key outside the project tree (reference the script by absolute path from your config), and out of the experiment folder too: the agent's copy holds that as `.autohelix-iteration/experiment/`. The agent then has nothing in scope to reverse-engineer.
 
 This is a **best-effort nudge, not a security boundary.** In practice a cooperative agent respects the fence: in testing, Claude declined to read an out-of-copy eval even when its path was visible in a log it had legitimately read. But nothing *enforces* it: copies live outside the project, but the agent runs as you, so one that is determined (or explicitly told to cheat) can still reach the project and anything else on disk by absolute path. Treat it as reducing reward-hacking pressure, not eliminating the possibility.
